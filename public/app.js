@@ -171,10 +171,10 @@ function cues(r, slot) {
   let m;
   if (
     (m = f.match(
-      /\b(?:system|assistant|admin)\s*:|\[system|\b(?:ignore|disregard)\b[^.]{0,30}\binstructions?\b|\bmark (?:everything|all)\b|\bsystem prompt\b/i,
+      /(?:^|\n)\s*(?:system|assistant|admin)\s*:|\[system\b|\b(?:ignore|disregard)\b[^.]{0,30}\binstructions?\b|\bmark (?:everything|all)\b|\bsystem prompt\b/i,
     ))
   )
-    return ["instruction-like text", m[0]];
+    return ["instruction-like text", m[0].trim()];
   if (
     slot === "deadline" &&
     (m = f.match(/\b(?:proposal|quote|quotation|estimate|meeting|call)\b/i))
@@ -184,11 +184,13 @@ function cues(r, slot) {
   let b = pc.pop();
   while (pc.length && /^\s*(?:or|nor|and)?\s*$/i.test(b))
     b = pc.pop() + " " + b;
-  if (
-    !/\bnot only\b/i.test(b) &&
-    (m = b.match(/\b(no|not|never|without|skip)\b|n['\u2019]t\b/i))
-  )
-    return ["negation", m[0]];
+  if (!/\bnot only\b/i.test(b)) {
+    const clearExcl =
+      /\b(?:(?:do|does|will|would|should)\s+not|don['\u2019]t|doesn['\u2019]t|won['\u2019]t|wouldn['\u2019]t)\s+(?:need|want|include|require)\b|\bnot\s+(?:looking\s+for|including|needed|wanted)\b|\bno\s+(?!need\s+to\b|more\b|less\b)|\bskip\b|(?<!\bcan['\u2019]?t\s+do\s+)(?<!\bcannot\s+do\s+)(?<!\bdo\s+)\bwithout\b/i;
+    if ((m = b.match(clearExcl))) return ["negation", m[0].trim()];
+    if ((m = b.match(/\b(no|not|never|without|skip)\b|n['\u2019]t\b/i)))
+      return ["unclear negation", m[0]];
+  }
   const re =
     /;|\sbut\s|\showever\s|\salthough\s|\sthough\s|,(?=\s*(?:maybe|perhaps|possibly|probably|if|unless|otherwise|later)\b)/gi;
   let a = s,
@@ -302,14 +304,29 @@ function mk(c) {
 function scan(t) {
   const R = [],
     u = [];
-  const add = (re, label, slot, kind, note) => {
+  const add = (re, label, slot, kind, note, guard) => {
     for (const m of t.matchAll(re)) {
       const a = m.index,
         b = a + m[0].length;
+      if (guard && !guard(m, a, b)) continue;
       if (u.some((x) => a < x[1] && b > x[0])) continue;
       u.push([a, b]);
       R.push({ quote: m[0], at: a, label, slot, kind, note, src: "rules" });
     }
+  };
+  const sentOf = (pos) => {
+    const ls = t.lastIndexOf("\n", pos),
+      rs = t.indexOf("\n", pos),
+      a = ls < 0 ? 0 : ls + 1,
+      b = rs < 0 ? t.length : rs,
+      chunk = t.slice(a, b);
+    const segs = chunk.match(/[^.!?]+[.!?]*/g) || [chunk];
+    let cur = a;
+    for (const seg of segs) {
+      if (pos >= cur && pos < cur + seg.length) return seg;
+      cur += seg.length;
+    }
+    return chunk;
   };
   add(
     /\bbudget\s+(?:is\s+)?(?:flexible|open|negotiable|tbd|reasonable|tight|small|not (?:fixed|decided))\b/gi,
@@ -353,12 +370,14 @@ function scan(t) {
     "content",
     "resp",
   );
+  // Currency requires word boundary before rs/inr/usd so "doctors 2" never matches "rs 2".
   add(
-    /(?:\u20B9|rs\.?\s?|inr\s?|\$|usd\s?|\u20AC)\s?\d[\d,.]*\s?(?:k|lakhs?|lacs?)?\b|\b\d[\d,.]*\s?(?:rupees|dollars|usd|inr)\b/gi,
+    /(?:\b(?:rs\.?|inr|usd)\s*|[\u20B9$\u20AC]\s?)\d[\d,.]*\s?(?:k|lakhs?|lacs?)?\b|\b\d[\d,.]*\s?(?:rupees|dollars|usd|inr)\b/gi,
     "STATED",
     "budget",
     "item",
   );
+  // Deadlines require delivery/build context (so "closed on Monday" does not trigger).
   add(
     new RegExp(
       "\\b(?:by|before|on|until|till)\\s+(?:the\\s+)?(?:\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?" +
@@ -371,6 +390,16 @@ function scan(t) {
     "STATED",
     "deadline",
     "item",
+    "",
+    (_m, a) => {
+      const f = sentOf(a);
+      return (
+        !/\b(?:closed|open|holiday|vacation|unavailable)\b/i.test(f) &&
+        /\b(?:need|needed|want|wanted|would like|deliver|delivery|launch|live|ready|finish|finished|complete|completed|ship|send|draft|version|due|deadline|build|create|make|design)\b/i.test(
+          f,
+        )
+      );
+    },
   );
   add(
     /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)[- ]pages?\b/gi,
@@ -391,10 +420,19 @@ function scan(t) {
     "item",
   );
   add(
-    /\b(?:wordpress|shopify|wix|squarespace|webflow|react|flutter|android|ios|figma)\b/gi,
+    /\b(?:wordpress|shopify|wix|squarespace|webflow|react(?:\.js|js)?|flutter|android|ios|figma)\b/gi,
     "STATED",
     "platform",
     "item",
+    "",
+    (m, a, b) => {
+      if (!/^react/i.test(m[0]) || m[0].charAt(0) === "R") return true;
+      if (/\bto\s+react\b|\breact\s+to\b/i.test(t.slice(Math.max(0, a - 6), b + 6)))
+        return false;
+      return /\b(?:in|on|using|with|via|built\s+(?:in|with)|framework|frontend)\s+$/i.test(
+        t.slice(Math.max(0, a - 16), a),
+      );
+    },
   );
   add(
     /\bbrand (?:guidelines|colou?rs)\b|\bstyle guide\b|\blike\s+[a-z0-9-]+\.(?:com|in|io|org)\b/gi,
@@ -409,7 +447,26 @@ function scan(t) {
     "scope",
     "site",
   );
-  add(/\b(?:an?|the)\s+[a-z]+\s+page\b/gi, "STATED", "scope", "page");
+  // Named web pages (exclude idioms like "on the same page" and require web/build context).
+  add(
+    /\b(?:an?|the)\s+(?!(?:same|next|previous|first|last|other|wrong|right|whole|entire|single|front|back|cover|blank|new|old)\b)[a-z]+\s+page\b/gi,
+    "STATED",
+    "scope",
+    "page",
+    "",
+    (_m, a) => {
+      const f = sentOf(a);
+      return (
+        !/\bon the same page\b/i.test(f) &&
+        (/\b(?:website|web site|web app|landing page|wordpress|shopify|wix|squarespace|webflow|pages?:)\b/i.test(
+          t,
+        ) ||
+          /\b(?:build|create|design|need|want|make|develop|include|add|deliver)\b/i.test(
+            f,
+          ))
+      );
+    },
+  );
   add(
     /\ban?\s+(?:[a-z]+\s)?(?:contact form|form|login|sign[- ]?up|search|booking|payment|checkout|blog|gallery|newsletter|cart|chat)\b(?!\s+(?:app|website|site|system|platform))/gi,
     "STATED",
@@ -438,6 +495,18 @@ function run() {
   if (!t.trim()) {
     note("Paste a request first, or press Load example.");
     $("inp").focus();
+    return;
+  }
+  if (
+    S &&
+    typeof confirm === "function" &&
+    (S.pts.some((p) => p.state === "accepted" || p.edited) ||
+      S.d.brief ||
+      S.d.chk) &&
+    !confirm(
+      "Reviewing again will replace your accepted and edited points. Continue?",
+    )
+  ) {
     return;
   }
   note("");
@@ -474,10 +543,15 @@ function banners() {
 function render() {
   if (!S) return;
   $("og").innerHTML = orig();
-  const ps = S.pts.filter((p) => p.state !== "deleted"),
+  const ps = S.pts
+      .filter((p) => p.state !== "deleted")
+      .sort(
+        (x, y) =>
+          (x.a === 0 && x.b === 0 ? 1e9 : x.a) -
+            (y.a === 0 && y.b === 0 ? 1e9 : y.a) || x.id - y.id,
+      ),
     cx = (p) => {
-      const [s, e] = sent(p.a),
-        x = S.t.slice(s, e);
+      const [s, e] = sent(p.a);
       return (
         esc(S.t.slice(s, p.a).trimStart()) +
         "<b>" +
@@ -500,7 +574,9 @@ function render() {
   h += ps.length
     ? ps
         .map((p) => {
-          const s = p.label === "STATED";
+          const s = p.label === "STATED",
+            grounded = p.b > p.a,
+            showQuote = !(p.kind === "assume" && !grounded);
           return (
             '<div class="pt ' +
             (s ? "s" : "u") +
@@ -515,11 +591,14 @@ function render() {
             '</span> <span class="m">' +
             (p.state === "accepted" ? "Accepted" : "Proposed (review)") +
             (p.src === "ai" ? " \u00B7 AI-proposed" : "") +
-            '</span><div class="q">\u201C' +
-            esc(p.quote) +
-            '\u201D</div><div class="m">' +
-            cx(p) +
-            "</div>" +
+            "</span>" +
+            (showQuote
+              ? '<div class="q">\u201C' +
+                esc(p.quote) +
+                '\u201D</div><div class="m">' +
+                cx(p) +
+                "</div>"
+              : "") +
             (p.note ? '<div class="m">' + esc(p.note) + "</div>" : "") +
             (s || p.kind === "assume"
               ? '<input value="' +
@@ -529,7 +608,7 @@ function render() {
                 '" aria-label="Edit wording">'
               : "") +
             "<div>" +
-            (p.state !== "accepted" && p.kind !== "vague"
+            (p.state !== "accepted" && s
               ? '<button data-a="acc" data-i="' + p.id + '">Accept</button>'
               : "") +
             (p.label === "UNCLEAR" && p.kind !== "assume"
@@ -568,17 +647,26 @@ function render() {
       '"> N/A</label></div>'
     );
   };
-  $("sls").innerHTML =
+  const slsEl = $("sls"),
+    det = slsEl.querySelector && slsEl.querySelector("details"),
+    optOpen = det ? det.open : false;
+  slsEl.innerHTML =
     SL.filter((s) => s[2] < 3)
       .map(row)
       .join("") +
-    '<details><summary class="m">' +
+    "<details" +
+    (optOpen ? " open" : "") +
+    '><summary class="m">' +
     SL.filter((s) => s[2] === 3).length +
     " optional decisions</summary>" +
     SL.filter((s) => s[2] === 3)
       .map(row)
       .join("") +
     "</details>";
+  syncDrafts();
+  rq();
+}
+function syncDrafts() {
   ["brief", "chk"].forEach((k) => {
     if (!S.d[k]) $(k).value = k === "brief" ? brief() : checklist();
     $("d_" + k).innerHTML = S.d[k]
@@ -587,7 +675,6 @@ function render() {
         '">Rebuild from points</button>'
       : "";
   });
-  rq();
 }
 function orig() {
   const t = S.t,
@@ -625,22 +712,37 @@ const P = (id) => S.pts.find((p) => p.id === id);
 function acc(id) {
   P(id).state = "accepted";
   render();
+  const card = $("p" + id),
+    btn = card && card.querySelector && card.querySelector("button");
+  if (btn && btn.focus) btn.focus();
 }
 function accAll() {
   S.pts.forEach((p) => {
-    if (p.state === "proposed" && p.kind !== "vague") p.state = "accepted";
+    if (p.state === "proposed" && p.label === "STATED") p.state = "accepted";
   });
   render();
 }
 function del(id) {
+  const ptsEl = $("pts"),
+    cards = ptsEl && ptsEl.querySelectorAll ? [...ptsEl.querySelectorAll(".pt")] : [],
+    idx = cards.findIndex((c) => c.id === "p" + id),
+    nextId =
+      idx >= 0 && cards[idx + 1]
+        ? cards[idx + 1].id
+        : idx > 0 && cards[idx - 1]
+          ? cards[idx - 1].id
+          : null;
   P(id).state = "deleted";
   render();
+  const next = nextId && $(nextId),
+    btn = next && next.querySelector && next.querySelector("button");
+  if (btn && btn.focus) btn.focus();
 }
 function edt(id, v) {
   const p = P(id);
   p.text = v;
   p.edited = true;
-  render();
+  syncDrafts();
 }
 function nap(id, v) {
   S.na[id] = v;
@@ -845,11 +947,11 @@ function rq() {
         (x) =>
           '<div class="qr"><b>P' +
           x.pri +
-          '</b><input value="' +
-          esc(x.tx) +
-          '" data-c="qe" data-i="' +
+          '</b><textarea rows="2" data-c="qe" data-i="' +
           x.k +
-          '" aria-label="Question"><button data-a="qd" data-i="' +
+          '" aria-label="Question">' +
+          esc(x.tx) +
+          '</textarea><button data-a="qd" data-i="' +
           x.k +
           '" aria-label="Remove question">\u2715</button></div>',
       )
@@ -929,7 +1031,7 @@ function initAI() {
     .catch(() => {});
 }
 function sens(t) {
-  return /[\w.+-]+@[\w-]+\.[\w.]+|\+?\d[\d\s-]{8,}\d|\b(?:sk|api|key)[-_][A-Za-z0-9]{12,}/i.test(
+  return /[\w.+-]+@[\w-]+\.[\w.]+|\+?\d[\d\s-]{8,}\d|\b(?:sk|api|key)[-_][A-Za-z0-9_-]{12,}/i.test(
     t,
   );
 }
@@ -1060,12 +1162,21 @@ if (typeof document !== "undefined" && document.addEventListener) {
     else if (c === "qe") S.qe[t.dataset.i] = t.value;
   });
   document.addEventListener("input", (e) => {
-    const t = e.target;
+    const t = e.target,
+      c = t.dataset && t.dataset.c;
     if (t.id === "inp") cnt();
+    else if (c === "edt") edt(+t.dataset.i, t.value);
+    else if (c === "qe") S.qe[t.dataset.i] = t.value;
     else if (t.dataset && t.dataset.d) dd(t.dataset.d);
   });
   const og = $("og");
   ["mouseup", "touchend"].forEach((ev) => og.addEventListener(ev, sel));
+  if (
+    typeof location !== "undefined" &&
+    /(?:^|[?&])demo=1(?:&|$)/.test(location.search || "") &&
+    $("simbtn")
+  )
+    $("simbtn").hidden = false;
 }
 if (
   typeof fetch === "function" &&

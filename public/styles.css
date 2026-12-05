@@ -12,6 +12,6 @@ button.p{background:var(--ac);color:var(--bg)}:focus-visible{outline:3px solid v
 .og{font:16px/1.7 Georgia,serif;white-space:pre-wrap;word-break:break-word}mark{cursor:pointer;color:inherit;padding:0 2px;border-radius:3px}mark.s{background:var(--m1);border-bottom:2px solid var(--st)}mark.u{background:var(--m2);border-bottom:2px dashed var(--un)}
 .pt{border-left:4px solid var(--st);padding:8px 10px;margin:8px 0;background:var(--bg);border-radius:4px}.pt.u{border-color:var(--un)}.pt.fl{outline:3px solid var(--ac)}
 .pt .q{font:italic 15px Georgia,serif}.chip{font-weight:700;font-size:13px}.s .chip{color:var(--st)}.u .chip{color:var(--un)}.ms{color:var(--mi)}
-.qr{display:flex;gap:6px;align-items:center;margin:6px 0}.qr b{min-width:28px}.qr input{flex:1}.qr button{margin:0}
+.qr{display:flex;gap:6px;align-items:flex-start;margin:6px 0}.qr b{min-width:28px;padding-top:8px}.qr textarea{flex:1;min-height:54px;resize:vertical}.qr button{margin:0}
 .bn{border:1px solid var(--un);background:var(--m2);border-radius:4px;padding:8px 10px;margin:8px 0;font-size:14px}.sl{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid var(--bd);font-size:14px}
 .sl label{white-space:nowrap}.sl input{width:auto}[hidden]{display:none!important}

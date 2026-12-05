@@ -232,6 +232,8 @@ test('parity: frontend norm, find and sens match lib/propose.js', () => {
     'Email me at test.user+1@example.com',
     'Call +91 98765 43210 asap',
     'Token sk-ant1234567890abcdef',
+    'Token sk-ant-api03-abcdef1234567890',
+    'Token sk-proj-abcdef1234567890',
     'Plain project request with no secrets',
   ];
   for (const s of samples) {
@@ -254,4 +256,59 @@ test('a11y: highlight marks are keyboard-focusable buttons', () => {
   load(BAKERY);
   const h = ev('orig()');
   assert.match(h, /<mark[^>]+data-a="go"[^>]+tabindex="0"[^>]+role="button"/);
+});
+
+test('false positives: tricky sentences are not mislabelled STATED or excluded', () => {
+  for (const t of [
+    'Our budget is not more than Rs 20,000',
+    "Don't forget a contact form",
+    "We can't do without a blog",
+  ]) {
+    load(t);
+    assert.equal(stated().length, 0, t);
+    assert.ok(!pts().some((p) => p.kind === 'excl'), 'unexpected exclusion: ' + t);
+    assert.ok(unclear().length >= 1, 'expected UNCLEAR: ' + t);
+  }
+  load('We have 3 doctors 2 nurses');
+  assert.equal(ev("st('budget').length"), 0);
+  load('We are closed on Monday');
+  assert.equal(ev("st('deadline').length"), 0);
+  load('We are on the same page');
+  assert.equal(ev("st('scope').length"), 0);
+  load('We want people to react to our posts');
+  assert.equal(ev("st('platform').length"), 0);
+  load('We need a booking system: patients log in');
+  assert.ok(statedQuotes().includes('log in'));
+});
+
+test('ui fixes: ungrounded assumptions skip quote/context, UNCLEAR has no Accept, points sort in text order, questions wrap', () => {
+  load('We want a blog. Need a logo. Maybe an online shop later.');
+  // Points in render() should appear in text order (blog before logo), and demoted UNCLEAR has no Accept button.
+  ev('render()');
+  const h1 = els.pts.innerHTML;
+  assert.ok(h1.indexOf('\u201Ca blog\u201D') < h1.indexOf('\u201Clogo\u201D'), 'points should be sorted in text order');
+  const shopIdx = h1.indexOf('\u201Conline shop\u201D');
+  assert.ok(shopIdx > -1);
+  assert.ok(!h1.slice(shopIdx, h1.indexOf('Delete', shopIdx)).includes('Accept'), 'UNCLEAR point must not show Accept');
+
+  // Preserve <details open> on optional decisions when ticking N/A.
+  els.sls.querySelector = () => ({ open: true });
+  ev('nap("after", true)');
+  assert.match(els.sls.innerHTML, /<details open>/);
+
+  // Ungrounded assumption skips quote marks and sentence context.
+  els.ph = { value: 'Include dark mode' };
+  els.sl = { value: 'design' };
+  ev('addP(0)');
+  const h2 = els.pts.innerHTML;
+  assert.ok(!h2.includes('\u201CInclude dark mode\u201D'), 'assumption must not look like a client quote');
+
+  // Editing wording must not replace #pts DOM.
+  els.pts.innerHTML = 'SENTINEL';
+  const id = pts().find((p) => p.quote === 'a blog').id;
+  ev(`edt(${id}, 'Updated blog')`);
+  assert.equal(els.pts.innerHTML, 'SENTINEL');
+
+  // Questions render in wrapping <textarea>.
+  assert.match(els.qs.innerHTML, /<textarea[^>]+data-c="qe"/);
 });
