@@ -9,7 +9,9 @@ const ctx = vm.createContext({ console, document: { getElementById: (id) => (els
 vm.runInContext(src, ctx);
 const ev = (c) => vm.runInContext(c, ctx);
 const N = (s) => s.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\s+/g, ' ').trim();
-const same = (a, b) => { a = N(a); b = N(b); return a.includes(b) || b.includes(a); };
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const hasWord = (h, n) => new RegExp('(?:^|\\W)' + escRe(n) + '(?:$|\\W)').test(h);
+const same = (a, b) => { a = N(a); b = N(b); return Boolean(a && b && (hasWord(a, b) || hasWord(b, a))); };
 const P1 = ['scope', 'features', 'deadline', 'done', 'content'];
 const golden = JSON.parse(fs.readFileSync(path.join(__dirname, 'golden.json'), 'utf8')).filter((g) => SET === 'all' || g.set === SET);
 

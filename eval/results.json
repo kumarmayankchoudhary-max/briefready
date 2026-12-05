@@ -1,16 +1,16 @@
 {
  "set": "all",
  "requests": 32,
- "rulesQuoteVerification": "140/140 (100%) (rules points verify by construction)",
+ "rulesQuoteVerification": "141/141 (100%) (rules points verify by construction)",
  "trustGateFixtures": "6/6 correct (authored fixtures, not a model pass rate)",
- "statedPoints": 96,
- "falseStated": "2/96 (2.1%)",
+ "statedPoints": 97,
+ "falseStated": "2/97 (2.1%)",
  "falseStatedBreakdown": {
   "notStated": 1,
   "wrongSlot": 0,
   "unlabelled": 1
  },
- "statedRecall": "87/104 (83.7%)",
+ "statedRecall": "88/104 (84.6%)",
  "unclearRecall": "39/40 (97.5%)",
  "p1GapRecall": "90/92 (97.8%)",
  "extraP1Missing": 8,
@@ -197,7 +197,7 @@
   {
    "id": "R08",
    "set": "regression",
-   "stated": 5,
+   "stated": 6,
    "falseStated": 0,
    "p1": "3/3",
    "extraP1": 0
@@ -293,7 +293,6 @@
   "R06 stated missed: “a dashboard”",
   "R06 stated missed: “filters for date and product”",
   "R06 stated missed: “will share access”",
-  "R08 stated missed: “$1,500”",
   "R09 stated missed: “booking”",
   "R09 stated missed: “will provide all copy and photos”",
   "R12 P1 gap missed: features",

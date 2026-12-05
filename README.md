@@ -64,8 +64,8 @@ CLI alternative: `npx vercel` for a preview, `npx vercel --prod` for production.
 ```bash
 npm start      # static frontend only (rules-only mode): http://localhost:3000
 npm run dev    # frontend + API through the Vercel CLI; put your key in .env.local
-npm test       # 46 tests
-npm run eval   # golden-set evaluation
+npm test       # 51 tests
+npm run eval   # golden-set evaluation (32 requests)
 ```
 
 ## How it works
@@ -109,9 +109,9 @@ npm test
 npm run eval
 ```
 
-46 tests: frontend logic run in a Node `vm` (quote faithfulness, trust gate, cues, provenance, 13 edge and injection cases, AI points through the gate, privacy checks) and backend tests with a **mocked provider** (validation, retries, timeout, rate limit, sensitive data, injection, no logging of text). **The AI path has never been run against the real model**, so its quality and quote-pass rate are unmeasured.
+51 tests: frontend logic run in a Node `vm` (quote faithfulness, trust gate, cues, provenance, 13 edge and injection cases, false-positive and UI guards, AI points through the gate, privacy checks, frontend/backend parity) and backend tests with a **mocked provider** (validation, retries, timeout, invalid model error, rate limit, sensitive data including `sk-ant-api03-`/`sk-proj-`, injection, no logging of text). **The AI path has never been run against the real model**, so its quality and quote-pass rate are unmeasured.
 
-`npm run eval` runs the rules engine over 22 labelled synthetic requests. Numbers, caveats and what is not measured: [`docs/EVALUATION.md`](docs/EVALUATION.md). Full Round 2 document (screens, threat model, risk register, demo script): [`docs/BriefReady_Round2_Project_Document.pdf`](docs/BriefReady_Round2_Project_Document.pdf).
+`npm run eval` runs the rules engine over 32 labelled synthetic requests (15 spot, 7 original regression `R01`–`R07`, and 10 unseen regression `R08`–`R17`). Numbers, caveats and what is not measured: [`docs/EVALUATION.md`](docs/EVALUATION.md). Full Round 2 document (screens, threat model, risk register, demo script; still reflects earlier 46-test / 22-request counts): [`docs/BriefReady_Round2_Project_Document.pdf`](docs/BriefReady_Round2_Project_Document.pdf).
 
 ## Disclosures
 

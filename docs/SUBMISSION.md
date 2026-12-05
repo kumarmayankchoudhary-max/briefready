@@ -17,13 +17,13 @@
 - 12 decision slots, computed Missing, N/A dismissal, P3 slots collapsed
 - Editable deliverables checklist with nested parts
 - Editable draft brief with provenance tags and "Rebuild from points"
-- Questions: P1 to P3, at most five P1, options as tick boxes, editable, removable, Copy P1 only / Copy all
-- Non-English and email/phone warnings
-- Accessible basics: text plus icon status, keyboard focus, light and dark themes, mobile layout
-- 46 automated tests: frontend logic (13 edge and injection cases, AI points through the trust gate, privacy checks) and backend with a mocked provider; CI
-- Opt-in AI mode: `/api/propose`, `/api/health`, opt-in notice, sensitive-data confirmation, rate limit, timeout, one retry, rules-only fallback banner
-- `vercel.json` with output directory, function timeout and security headers (CSP, nosniff, no-referrer, frame denial)
-- 22-request golden set with a runnable evaluation harness (`npm run eval`)
+- Questions: P1 to P3, at most five P1, options as tick boxes, wrapping text areas, removable, Copy P1 only / Copy all
+- Non-English and email/phone/key warnings
+- Accessible basics: text plus icon status, keyboard-focusable highlight marks, focus retention after Accept/Delete, light and dark themes, mobile layout
+- 51 automated tests: frontend logic (13 edge and injection cases, false-positive and UI guards, parity checks, AI points through the trust gate, privacy checks) and backend with a mocked provider; CI
+- Opt-in AI mode: `/api/propose`, `/api/health`, opt-in notice, sensitive-data confirmation, rate limit, timeout, one retry, `invalid_model` surfacing, rules-only fallback banner (demo replay button hidden unless `?demo=1`)
+- `vercel.json` with output directory, function timeout and security headers (CSP without `unsafe-inline`, nosniff, no-referrer, frame denial)
+- 32-request golden set with a runnable evaluation harness (`npm run eval`)
 - Empty-paste and over-limit notices; instruction-like text, proposal-date and clause-scoped cue checks; romanised-Hindi language banner
 
 ## Technology and implementation
@@ -32,12 +32,12 @@ Frontend: static HTML, CSS and vanilla JavaScript in `public/` (no build step, n
 ## Changes from the Round 1 plan
 | Plan | Now | Why |
 | --- | --- | --- |
-| Next.js, TypeScript, Tailwind, stateless server route | Single static HTML file | The core flow needs no server; one file is easiest for judges to open and audit |
-| Opt-in AI mode with Claude Haiku 5.5 | **Built, never run against the real model.** `/api/propose` with strict validation, retry, timeout and fallback; tested with a mocked provider and in a browser against a mocked route | Needs your API key on Vercel; check the model ID first |
+| Next.js, TypeScript, Tailwind, stateless server route | Static HTML, CSS, and vanilla JS in `public/` (no build step) | The core flow needs no server; keeping `public/app.js` unbundled is easy for judges to open and audit |
+| Opt-in AI mode with Claude Haiku 5.5 | **Built, never run against the real model.** `/api/propose` with adaptive thinking (`low` effort), strict validation, retry, timeout, `invalid_model` error, and fallback; tested with a mocked provider | Needs your API key on Vercel; check the model ID first |
 | Rate limiting, key handling, Upstash/WAF | Built: per-instance counter, optional Upstash counter, key only in environment variables. Add a Vercel WAF rule | Memory counters are per instance |
 | Download as Markdown/text | Not built (copy only) | Was the first planned cut |
 | Request-type picker | Not built | Stretch item |
-| Zod schemas, property tests, 15-request spot set, Playwright | 22-request golden set and 46 example-based tests | Property tests and Playwright move to Round 3 |
+| Zod schemas, property tests, 15-request spot set, Playwright | 32-request golden set and 51 example-based tests | Property tests and Playwright move to Round 3 |
 | User testing on 7 December | **No results claimed.** Add real tester notes here only after sessions happen | Honesty rule from the plan |
 
 ## Three improvements for Round 3

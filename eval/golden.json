@@ -835,7 +835,7 @@
     "id": "R08",
     "set": "regression",
     "kind": "typical",
-    "text": "Need a landing page for our SaaS in Webflow. We already have Figma designs. Launch by 20 April. Budget ,500. Two rounds of revisions.",
+    "text": "Need a landing page for our SaaS in Webflow. We already have Figma designs. Launch by 20 April. Budget $1,500. Two rounds of revisions.",
     "expect": {
       "stated": [
         {
