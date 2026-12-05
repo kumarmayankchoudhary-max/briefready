@@ -110,7 +110,11 @@ const VG = {
   affordable: "budget",
   cheap: "budget",
   reasonable: "budget",
+  friendly: "design",
   "user-friendly": "features",
+  "easy to use": "features",
+  "all the usual features": "features",
+  "usual features": "features",
   etc: "scope",
 };
 const MO = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*";
@@ -314,22 +318,24 @@ function scan(t) {
     "vague",
     "No figure or range given.",
   );
+  // Vague event-bound, seasonal, and end-of-month deadlines (no concrete date).
   add(
-    /\bbefore\s+(?:our|the|my)\s+[a-z]+(?:\s[a-z]+)?\s+(?:launch|event|opening|release|season|exam|festival)\b/gi,
+    /\bbefore\s+(?:our|the|my)\s+[a-z]+(?:\s[a-z]+)?\s+(?:launch|event|opening|release|season|exam|festival)\b|\bbefore\s+(?:the\s+)?(?:end\s+of\s+[a-z]+|summer|winter|spring|autumn|monsoon|holidays?)\b/gi,
     "UNCLEAR",
     "deadline",
     "vague",
     "A date is implied but not given.",
   );
+  // Single-word or short vague qualifiers without measurable acceptance criteria.
   add(
-    /\b(?:modern|simple|clean|minimal|nice|beautiful|professional|attractive|sleek|premium|creative|unique|quickly|quick|faster|fresh|asap|soon|urgently|urgent|fast|flexible|affordable|cheap|reasonable|user-friendly|etc)\b/gi,
+    /\b(?:modern|simple|clean|minimal|nice|beautiful|professional|friendly|attractive|sleek|premium|creative|unique|quickly|quick|faster|fresh|asap|soon|urgently|urgent|fast|flexible|affordable|cheap|reasonable|user-friendly|easy to use|etc)\b/gi,
     "UNCLEAR",
     "",
     "vague",
     "",
   );
   add(
-    /\b(?:and so on|something like|similar to|whatever)\b/gi,
+    /\b(?:and so on|something like|similar to|whatever|all the usual features|usual features)\b/gi,
     "UNCLEAR",
     "scope",
     "vague",
@@ -396,8 +402,9 @@ function scan(t) {
     "design",
     "item",
   );
+  // Core deliverables (including "the shop/store" so hedged references can be cue-checked).
   add(
-    /\b(?:website|web site|web app|mobile app|app|landing page|logo|brochure|flyer|poster|online (?:shop|store))\b(?:\s+for\s+(?:our|my|the|an?)\s+[a-z]+(?:\s(?!and\b|with\b|that\b|which\b|but\b|so\b|by\b)[a-z]+)?)?/gi,
+    /\b(?:website|web site|web app|mobile app|app|landing page|logo|brochure|flyer|poster|online (?:shop|store)|the\s+(?:shop|store))\b(?:\s+for\s+(?:our|my|the|an?)\s+[a-z]+(?:\s(?!and\b|with\b|that\b|which\b|but\b|so\b|by\b)[a-z]+)?)?/gi,
     "STATED",
     "scope",
     "site",
@@ -990,6 +997,7 @@ async function aiGo(ack) {
       rate_limited: "rate limit reached",
       timeout: "timed out",
       bad_output: "unusable output",
+      invalid_model: "invalid model ID \u2014 check ANTHROPIC_MODEL",
       provider_error: "provider error",
       sensitive_data: "sensitive data not confirmed",
     };

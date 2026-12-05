@@ -30,7 +30,7 @@ function makeHandler({ fetchImpl = globalThis.fetch, env = process.env, limiter 
       return send(res, 200, { points: out.points, dropped: out.dropped, invalid: out.invalid, model: env.ANTHROPIC_MODEL || 'claude-haiku-5-5' });
     } catch (e) {
       // Only a short reason code is logged: never the request text or the model output.
-      const reason = e.timeout ? 'timeout' : e.name === 'SchemaError' ? 'bad_output' : 'provider_error';
+      const reason = e.timeout ? 'timeout' : e.name === 'SchemaError' ? 'bad_output' : e.modelError ? 'invalid_model' : 'provider_error';
       console.error('propose failed:', reason, e.status || '');
       return send(res, e.timeout ? 504 : 502, { error: reason, fallback: true });
     }

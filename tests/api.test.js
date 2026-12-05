@@ -146,3 +146,12 @@ test('privacy: request text and model output are never written to the logs', asy
   assert.ok(logged.length > 0);
   assert.ok(!logged.join('\n').includes('Falcon'));
 });
+
+test('failure: 404 model not found -> 502 invalid_model with fallback (not retried)', async () => {
+  const f = mkFetch({ ok: false, status: 404, json: async () => ({ error: { type: 'not_found_error', message: 'model: bad-id' } }) });
+  const r = await call(makeHandler({ fetchImpl: f, env: ENV, limiter: open() }));
+  assert.equal(r.code, 502);
+  assert.equal(r.body.error, 'invalid_model');
+  assert.equal(r.body.fallback, true);
+  assert.equal(f.calls.length, 1);
+});
