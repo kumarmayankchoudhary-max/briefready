@@ -1,0 +1,18 @@
+{
+  "name": "briefready",
+  "version": "0.3.0",
+  "description": "Paste a vague project request. Get an honest, editable brief: what is stated, what is unclear, what is missing, each with a receipt.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/logic.test.js tests/api.test.js",
+    "eval": "node eval/run.js",
+    "eval:json": "node eval/run.js --json > eval/results.json",
+    "testers": "node eval/summarise-testers.js",
+    "start": "npx --yes serve public",
+    "dev": "npx --yes vercel dev"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

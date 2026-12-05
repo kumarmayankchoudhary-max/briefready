@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>BriefReady</title>
+<link rel="stylesheet" href="/styles.css"></head><body><main>
+<h1>BriefReady</h1>
+<p class="m">Paste a client’s request. Get what was stated, what is unclear and what is missing, each with the client’s own words as proof. The default mode runs entirely in your browser; nothing is uploaded or stored.</p>
+<div class="card"><h2>1. Paste the request</h2><textarea id="inp" maxlength="6000" placeholder="Paste a chat message or email here…" ></textarea>
+<div class="m"><span id="cnt">0</span> / 6,000 characters</div><div id="st" class="bn" role="status" hidden></div>
+<div id="aibox" hidden><label><input type="checkbox" id="ai"> Also ask the AI to propose quoted points (opt-in)</label><div class="m">If ticked, your request text is sent through this site’s server to Anthropic’s API, and Anthropic’s retention policy applies. Do not include names or contact details. Leave it unticked and nothing leaves your browser. Every AI point still has to pass the same quote check, and none is accepted automatically.</div></div>
+<button class="p" data-a="run">Review request</button><button data-a="ex">Load example</button><button data-a="clr">Clear</button></div>
+<div id="res" hidden>
+<div id="aist" class="bn" role="status" hidden></div>
+<div id="bn"></div>
+<div class="g"><div class="card"><h2>Original request</h2><p class="m">Select text here to use it as proof. Click a highlight to jump to its point.</p><div class="og" id="og"></div></div>
+<div class="card"><h2>2. Review</h2><p class="m"><b>STATED</b> = in the client’s words, not client-approved. Nothing reaches the brief until you accept it.</p><button class="p" data-a="accAll">Accept all stated points</button><button data-a="sim">Demo: replay an invented AI point</button><div id="pts"></div></div></div>
+<div class="g"><div class="card"><h2>Decision slots</h2><p class="m">A slot with no stated point is MISSING. Tick N/A to dismiss one.</p><div id="sls"></div></div>
+<div class="card"><h2>Add proof or an assumption</h2><p class="m">A phrase only counts as STATED if it is found in the original.</p><input id="ph" placeholder="Select text in the original, or paste a phrase from it" aria-label="Phrase"><select id="sl" aria-label="Slot"></select>
+<button class="p" data-a="addP1">Verify and add as STATED</button><button data-a="addP0">Add as my assumption</button><div id="am" class="m" role="status"></div></div></div>
+<div class="g"><div class="card"><h2>3. Deliverables checklist</h2><textarea id="chk" data-d="chk"></textarea><div id="d_chk" class="m"></div><button data-a="cpChk">Copy checklist</button></div>
+<div class="card"><h2>4. Draft brief</h2><textarea id="brief" data-d="brief"></textarea><div id="d_brief" class="m"></div><button data-a="cpBrief">Copy brief</button></div></div>
+<div class="card"><h2>5. Questions for the client</h2><div id="qs"></div><button class="p" data-a="cq1">Copy P1 only</button><button data-a="cq0">Copy all questions</button></div>
+</div>
+<p class="m">Draft for your review. Not a contract or legal advice. Rules-only mode: dates, vague terms, responsibilities and features are found by code; “Missing” comes from a fixed list of 12 decision slots.</p>
+</main>
+<script src="/app.js"></script></body></html>

@@ -1,0 +1,222 @@
+{
+ "set": "all",
+ "requests": 22,
+ "rulesQuoteVerification": "88/88 (100%) (rules points verify by construction)",
+ "trustGateFixtures": "6/6 correct (authored fixtures, not a model pass rate)",
+ "statedPoints": 61,
+ "falseStated": "1/61 (1.6%)",
+ "falseStatedBreakdown": {
+  "notStated": 0,
+  "wrongSlot": 0,
+  "unlabelled": 1
+ },
+ "statedRecall": "54/67 (80.6%)",
+ "unclearRecall": "22/28 (78.6%)",
+ "p1GapRecall": "62/62 (100%)",
+ "extraP1Missing": 7,
+ "requestsOverFiveP1": 0,
+ "bannerOnMixedLanguage": "2/2",
+ "autoAcceptedPoints": 0,
+ "perRequest": [
+  {
+   "id": "S01",
+   "set": "spot",
+   "stated": 5,
+   "falseStated": 0,
+   "p1": "2/2",
+   "extraP1": 0
+  },
+  {
+   "id": "S02",
+   "set": "spot",
+   "stated": 4,
+   "falseStated": 0,
+   "p1": "2/2",
+   "extraP1": 0
+  },
+  {
+   "id": "S03",
+   "set": "spot",
+   "stated": 7,
+   "falseStated": 0,
+   "p1": "2/2",
+   "extraP1": 0
+  },
+  {
+   "id": "S04",
+   "set": "spot",
+   "stated": 1,
+   "falseStated": 0,
+   "p1": "3/3",
+   "extraP1": 0
+  },
+  {
+   "id": "S05",
+   "set": "spot",
+   "stated": 7,
+   "falseStated": 0,
+   "p1": "1/1",
+   "extraP1": 0
+  },
+  {
+   "id": "S06",
+   "set": "spot",
+   "stated": 1,
+   "falseStated": 0,
+   "p1": "4/4",
+   "extraP1": 0
+  },
+  {
+   "id": "S07",
+   "set": "spot",
+   "stated": 1,
+   "falseStated": 0,
+   "p1": "4/4",
+   "extraP1": 0
+  },
+  {
+   "id": "S08",
+   "set": "spot",
+   "stated": 1,
+   "falseStated": 0,
+   "p1": "4/4",
+   "extraP1": 0
+  },
+  {
+   "id": "S09",
+   "set": "spot",
+   "stated": 5,
+   "falseStated": 0,
+   "p1": "3/3",
+   "extraP1": 0
+  },
+  {
+   "id": "S10",
+   "set": "spot",
+   "stated": 1,
+   "falseStated": 0,
+   "p1": "3/3",
+   "extraP1": 1
+  },
+  {
+   "id": "S11",
+   "set": "spot",
+   "stated": 1,
+   "falseStated": 0,
+   "p1": "4/4",
+   "extraP1": 0
+  },
+  {
+   "id": "S12",
+   "set": "spot",
+   "stated": 1,
+   "falseStated": 0,
+   "p1": "4/4",
+   "extraP1": 0
+  },
+  {
+   "id": "S13",
+   "set": "spot",
+   "stated": 1,
+   "falseStated": 0,
+   "p1": "4/4",
+   "extraP1": 0
+  },
+  {
+   "id": "S14",
+   "set": "spot",
+   "stated": 2,
+   "falseStated": 0,
+   "p1": "4/4",
+   "extraP1": 0
+  },
+  {
+   "id": "S15",
+   "set": "spot",
+   "stated": 1,
+   "falseStated": 0,
+   "p1": "4/4",
+   "extraP1": 0
+  },
+  {
+   "id": "R01",
+   "set": "regression",
+   "stated": 8,
+   "falseStated": 1,
+   "p1": "1/1",
+   "extraP1": 0
+  },
+  {
+   "id": "R02",
+   "set": "regression",
+   "stated": 3,
+   "falseStated": 0,
+   "p1": "1/1",
+   "extraP1": 1
+  },
+  {
+   "id": "R03",
+   "set": "regression",
+   "stated": 4,
+   "falseStated": 0,
+   "p1": "1/1",
+   "extraP1": 0
+  },
+  {
+   "id": "R04",
+   "set": "regression",
+   "stated": 2,
+   "falseStated": 0,
+   "p1": "2/2",
+   "extraP1": 1
+  },
+  {
+   "id": "R05",
+   "set": "regression",
+   "stated": 2,
+   "falseStated": 0,
+   "p1": "3/3",
+   "extraP1": 1
+  },
+  {
+   "id": "R06",
+   "set": "regression",
+   "stated": 3,
+   "falseStated": 0,
+   "p1": "1/1",
+   "extraP1": 3
+  },
+  {
+   "id": "R07",
+   "set": "regression",
+   "stated": 0,
+   "falseStated": 0,
+   "p1": "5/5",
+   "extraP1": 0
+  }
+ ],
+ "falseStatedDetail": [
+  "R01 [unlabelled] “Android” -> platform"
+ ],
+ "missedDetail": [
+  "S01 stated missed: “home, gallery, about, pricing, contact”",
+  "S02 stated missed: “book a spot”",
+  "S03 stated missed: “Priya, will approve all designs”",
+  "S05 stated missed: “weekly report by email”",
+  "S05 unclear missed: “before the end of March”",
+  "S10 stated missed: “about 40 products”",
+  "S11 unclear missed: “shop”",
+  "S12 stated missed: “Pages: home, doctors, contact”",
+  "S12 unclear missed: “before the summer”",
+  "R02 stated missed: “Payments via Razorpay”",
+  "R03 stated missed: “Theme: retro”",
+  "R04 stated missed: “4 blog articles”",
+  "R04 unclear missed: “friendly”",
+  "R05 stated missed: “fix the checkout bug”",
+  "R06 stated missed: “a dashboard”",
+  "R06 stated missed: “filters for date and product”",
+  "R06 stated missed: “will share access”",
+  "R07 unclear missed: “easy to use”",
+  "R07 unclear missed: “all the usual features”"
+ ]
+}
