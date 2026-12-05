@@ -1,8 +1,8 @@
 # Round 2 submission notes
 
 ## Links
-- Working project: _your Vercel URL (see README, Deploy to Vercel)_
-- Repository: _this repository_
+- Working project: https://briefready-five-delta.vercel.app
+- Repository: https://github.com/kumarmayankchoudhary-max/briefready
 - Updated project PDF: `docs/BriefReady_Round2_Project_Document.pdf` (extends the Round 1 plan; sections 1 to 7 of that plan still apply where not amended)
 
 ## Completed features
