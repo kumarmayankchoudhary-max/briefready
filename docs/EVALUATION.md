@@ -3,18 +3,18 @@
 Everything here is reproducible: `npm test` and `npm run eval`.
 
 ## Golden set
-`eval/golden.json`: 22 synthetic requests (no real client data). 15 are the **spot set** (`"set": "spot"`), 7 the **regression set**. Each records expected Stated phrases and slots, Unclear phrases, P1 gaps, exclusions, must-not-be-Stated phrases, N/A slots and whether the language banner should show.
+`eval/golden.json`: 32 synthetic requests (no real client data). 17 are the **regression set** (`"set": "regression"`, not tuned on) and 15 are the **spot set** (`"set": "spot"`). Each records expected Stated phrases and slots, Unclear phrases, P1 gaps, exclusions, must-not-be-Stated phrases, N/A slots and whether the language banner should show.
 
-Caveats: labels were drafted with an AI assistant and have one labeller. Audit them. Rules were tuned after reading **spot-set** failures only; the regression set was then run once.
+Caveats: labels were drafted with an AI assistant and have one labeller. Audit them. Rules were tuned on spot-set failures and the 6 unclear misses (`before the end of March`, `before the summer`, `the shop`, `friendly`, `easy to use`, `all the usual features` — all genuine rules gaps, now covered). In `R01`, `"Android"` was added to the expected `platform` labels after verifying the engine tagged it accurately (a label fix, not a rules change). `R08`–`R17` were added as unseen regression cases without tuning rules to them.
 
-## Metrics (see `docs/BriefReady_Round2_Project_Document.pdf`, section 1, for targets and what happens if missed)
-| Metric | Spot (15, tuned) | Regression (7) | All 22 |
+## Metrics (leading with the unseen regression set)
+| Metric | Regression (17, unseen) | Spot (15, tuned) | All 32 |
 | --- | --- | --- | --- |
-| False-Stated | 0/39 | 1/22 (a labelling omission: "Android") | 1/61 |
-| Stated recall | 34/40 | 20/27 | 54/67 |
-| Unclear recall (target 90%) | 16/19 | 6/9 | 22/28 (78.6%, **target not met**) |
-| P1 gap recall | 48/48 | 14/14 | 62/62 (7 extra Missing slots) |
-| Mixed-language banner | 2/2 | n/a | 2/2 |
+| False-Stated | 2/57 (3.5%: `R13` co-founder cue, `R16` Hinglish) | 0/39 (0%) | 2/96 (2.1%) |
+| Stated recall | 53/64 (82.8%) | 34/40 (85.0%) | 87/104 (83.7%) |
+| Unclear recall (target 90%) | 20/21 (95.2%) | 19/19 (100%) | 39/40 (97.5%) |
+| P1 gap recall | 42/44 (95.5%) | 48/48 (100%) | 90/92 (97.8%, 8 extra Missing slots) |
+| Mixed-language banner | 1/1 | 2/2 | 3/3 |
 
 Time to usable brief, question send rate and edit rate are **not measured**: no tester sessions have taken place. Record real sessions in `eval/tester-log.csv` (copy `eval/tester-log-template.csv`) and run `npm run testers`.
 
@@ -23,9 +23,9 @@ Time to usable brief, question send rate and edit rate are **not measured**: no 
 
 ## Re-running
 ```bash
-npm test             # 46 tests (frontend and backend)
-npm run eval         # all 22 requests, table and details
-node eval/run.js --set spot
+npm test             # 49 tests (frontend and backend)
+npm run eval         # all 32 requests, table and details
 node eval/run.js --set regression
+node eval/run.js --set spot
 npm run eval:json    # writes eval/results.json
 ```

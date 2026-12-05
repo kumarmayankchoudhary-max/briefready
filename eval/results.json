@@ -1,21 +1,21 @@
 {
  "set": "all",
- "requests": 22,
- "rulesQuoteVerification": "88/88 (100%) (rules points verify by construction)",
+ "requests": 32,
+ "rulesQuoteVerification": "140/140 (100%) (rules points verify by construction)",
  "trustGateFixtures": "6/6 correct (authored fixtures, not a model pass rate)",
- "statedPoints": 61,
- "falseStated": "1/61 (1.6%)",
+ "statedPoints": 96,
+ "falseStated": "2/96 (2.1%)",
  "falseStatedBreakdown": {
-  "notStated": 0,
+  "notStated": 1,
   "wrongSlot": 0,
   "unlabelled": 1
  },
- "statedRecall": "54/67 (80.6%)",
- "unclearRecall": "22/28 (78.6%)",
- "p1GapRecall": "62/62 (100%)",
- "extraP1Missing": 7,
+ "statedRecall": "87/104 (83.7%)",
+ "unclearRecall": "39/40 (97.5%)",
+ "p1GapRecall": "90/92 (97.8%)",
+ "extraP1Missing": 8,
  "requestsOverFiveP1": 0,
- "bannerOnMixedLanguage": "2/2",
+ "bannerOnMixedLanguage": "3/3",
  "autoAcceptedPoints": 0,
  "perRequest": [
   {
@@ -142,7 +142,7 @@
    "id": "R01",
    "set": "regression",
    "stated": 8,
-   "falseStated": 1,
+   "falseStated": 0,
    "p1": "1/1",
    "extraP1": 0
   },
@@ -193,30 +193,112 @@
    "falseStated": 0,
    "p1": "5/5",
    "extraP1": 0
+  },
+  {
+   "id": "R08",
+   "set": "regression",
+   "stated": 5,
+   "falseStated": 0,
+   "p1": "3/3",
+   "extraP1": 0
+  },
+  {
+   "id": "R09",
+   "set": "regression",
+   "stated": 4,
+   "falseStated": 0,
+   "p1": "1/1",
+   "extraP1": 1
+  },
+  {
+   "id": "R10",
+   "set": "regression",
+   "stated": 1,
+   "falseStated": 0,
+   "p1": "4/4",
+   "extraP1": 0
+  },
+  {
+   "id": "R11",
+   "set": "regression",
+   "stated": 3,
+   "falseStated": 0,
+   "p1": "4/4",
+   "extraP1": 0
+  },
+  {
+   "id": "R12",
+   "set": "regression",
+   "stated": 4,
+   "falseStated": 0,
+   "p1": "0/1",
+   "extraP1": 0
+  },
+  {
+   "id": "R13",
+   "set": "regression",
+   "stated": 4,
+   "falseStated": 1,
+   "p1": "3/3",
+   "extraP1": 0
+  },
+  {
+   "id": "R14",
+   "set": "regression",
+   "stated": 2,
+   "falseStated": 0,
+   "p1": "3/3",
+   "extraP1": 0
+  },
+  {
+   "id": "R15",
+   "set": "regression",
+   "stated": 7,
+   "falseStated": 0,
+   "p1": "3/3",
+   "extraP1": 0
+  },
+  {
+   "id": "R16",
+   "set": "regression",
+   "stated": 1,
+   "falseStated": 1,
+   "p1": "4/5",
+   "extraP1": 0
+  },
+  {
+   "id": "R17",
+   "set": "regression",
+   "stated": 4,
+   "falseStated": 0,
+   "p1": "3/3",
+   "extraP1": 0
   }
  ],
  "falseStatedDetail": [
-  "R01 [unlabelled] “Android” -> platform"
+  "R13 [not-stated] “Wix” -> platform",
+  "R16 [unlabelled] “website” -> scope"
  ],
  "missedDetail": [
   "S01 stated missed: “home, gallery, about, pricing, contact”",
   "S02 stated missed: “book a spot”",
   "S03 stated missed: “Priya, will approve all designs”",
   "S05 stated missed: “weekly report by email”",
-  "S05 unclear missed: “before the end of March”",
   "S10 stated missed: “about 40 products”",
-  "S11 unclear missed: “shop”",
   "S12 stated missed: “Pages: home, doctors, contact”",
-  "S12 unclear missed: “before the summer”",
   "R02 stated missed: “Payments via Razorpay”",
   "R03 stated missed: “Theme: retro”",
   "R04 stated missed: “4 blog articles”",
-  "R04 unclear missed: “friendly”",
   "R05 stated missed: “fix the checkout bug”",
   "R06 stated missed: “a dashboard”",
   "R06 stated missed: “filters for date and product”",
   "R06 stated missed: “will share access”",
-  "R07 unclear missed: “easy to use”",
-  "R07 unclear missed: “all the usual features”"
+  "R08 stated missed: “$1,500”",
+  "R09 stated missed: “booking”",
+  "R09 stated missed: “will provide all copy and photos”",
+  "R12 P1 gap missed: features",
+  "R13 unclear missed: “Wix”",
+  "R14 stated missed: “newsletter”",
+  "R16 P1 gap missed: scope"
  ]
 }

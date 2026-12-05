@@ -1,6 +1,12 @@
 # BriefReady
 
-**One pasted client request in. An honest, editable brief out: what is stated, what is unclear, what is missing, each with a receipt.**
+**Live demo:** https://briefready-five-delta.vercel.app — **One pasted client request in. An honest, editable brief out.**
+
+## What it does / Try it
+1. Open https://briefready-five-delta.vercel.app (or run `npm start` locally at `http://localhost:3000`).
+2. Click **Load example** (or paste any messy client email/chat) and press **Review request**.
+3. Inspect every extracted point alongside its exact quote, accept or edit what belongs, and copy the checklist, draft brief, or P1 client questions.
+4. Default mode runs 100% in your browser with zero uploads; optional AI mode (when `ANTHROPIC_API_KEY` is set) routes through the same quote-verification trust gate.
 
 CodeCrafters India 2026, Round 2 entry. Team **Git Happens** (solo: Mayank Kumar Choudhary).
 
@@ -115,6 +121,10 @@ npm run eval
 
 ## Known limitations
 
-English only; regex rules miss phrasings they do not know; jokes and sarcasm are not detected; evaluation set is small and single-labelled; no tester sessions yet, so no usability numbers are claimed. Full list in [`docs/SUBMISSION.md`](docs/SUBMISSION.md).
+- English only; regex rules miss phrasings they do not know (`"Payments via Razorpay"`, `"4 blog articles"`).
+- **Sarcasm / tone:** `"Sure, build us Facebook for ₹5,000 by tomorrow"` is treated literally and tagged `STATED`.
+- **Quotes split across sentences:** `"We need a website. It should have a blog."` does not merge across the period into a single quote.
+- **Unlisted third-party / mixed-language cues:** `"My co-founder suggested Wix"` (`R13`) or English nouns inside Hinglish (`"ek website chahiye"`, `R16`) can still be tagged `STATED`.
+- Evaluation set has 32 synthetic requests (17 regression, 15 spot) and one labeller; no tester sessions yet, so no usability numbers are claimed. Full list in [`docs/SUBMISSION.md`](docs/SUBMISSION.md).
 
 MIT licence. Draft for your review. Not a contract or legal advice.
