@@ -223,3 +223,35 @@ test('ai: a model point with polarity hedged can never be STATED', () => {
   const p = pts().find((x) => x.quote === 'teal');
   assert.equal(p.label, 'UNCLEAR');
 });
+
+test('parity: frontend norm, find and sens match lib/propose.js', () => {
+  const lib = require('../lib/propose');
+  const samples = [
+    BAKERY,
+    'We\u2019ll   build a \u201Csimple\u201D\n\tsite',
+    'Email me at test.user+1@example.com',
+    'Call +91 98765 43210 asap',
+    'Token sk-ant1234567890abcdef',
+    'Plain project request with no secrets',
+  ];
+  for (const s of samples) {
+    ctx.__s = s;
+    assert.deepEqual(JSON.parse(ev('JSON.stringify(norm(__s))')), lib.norm(s), 'norm mismatch for: ' + s);
+    assert.equal(ev('sens(__s)'), lib.SENSITIVE.test(s), 'sens mismatch for: ' + s);
+  }
+  load('We\u2019ll   build a \u201Csimple\u201D\n\tsite for our bakery.');
+  for (const q of ["we'll build a \"simple\" site", 'FOR OUR BAKERY', 'not in text', '   ']) {
+    ctx.__q = q;
+    assert.deepEqual(
+      JSON.parse(ev('JSON.stringify(find(__q))')),
+      lib.locate(ev('S.t'), q),
+      'locate/find mismatch for: ' + q,
+    );
+  }
+});
+
+test('a11y: highlight marks are keyboard-focusable buttons', () => {
+  load(BAKERY);
+  const h = ev('orig()');
+  assert.match(h, /<mark[^>]+data-a="go"[^>]+tabindex="0"[^>]+role="button"/);
+});
