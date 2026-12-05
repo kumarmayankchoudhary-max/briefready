@@ -53,7 +53,9 @@ test('prompt: request is wrapped in unique markers, rules are in the system prom
   await call(makeHandler({ fetchImpl: f, env: ENV, limiter: open() }));
   const sent = JSON.parse(f.calls[0].init.body);
   assert.equal(sent.tools, undefined);
-  assert.equal(sent.temperature, 0);
+  assert.equal(sent.temperature, undefined);
+  assert.deepEqual(sent.thinking, { type: 'adaptive' });
+  assert.deepEqual(sent.output_config, { effort: 'low' });
   assert.ok(sent.messages[0].content.includes(TEXT));
   assert.equal(f.calls[0].init.headers['x-api-key'], 'test-key');
 });
@@ -84,11 +86,16 @@ test('handler: input guard (empty, over 6,000 characters)', async () => {
   assert.equal((await call(h, { body: { text: 'a'.repeat(6000) } })).code, 200);
 });
 
-test('handler: email or phone needs explicit acknowledgement', async () => {
+test('handler: email, phone, or sk-ant-api03 / sk-proj keys need explicit acknowledgement', async () => {
   const h = makeHandler({ fetchImpl: mkFetch(modelReply({ points: [] })), env: ENV, limiter: open() });
-  const t = 'Call me on +91 98765 43210 about a website.';
-  assert.equal((await call(h, { body: { text: t } })).code, 422);
-  assert.equal((await call(h, { body: { text: t, acknowledged: true } })).code, 200);
+  for (const t of [
+    'Call me on +91 98765 43210 about a website.',
+    'Use key sk-ant-api03-abcdef1234567890 for testing.',
+    'Use key sk-proj-abcdef1234567890 for testing.',
+  ]) {
+    assert.equal((await call(h, { body: { text: t } })).code, 422, t);
+    assert.equal((await call(h, { body: { text: t, acknowledged: true } })).code, 200, t);
+  }
 });
 
 test('handler: rate limit returns 429 with fallback and does not call the provider', async () => {
